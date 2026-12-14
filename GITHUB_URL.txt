@@ -1,2 +1,1 @@
-https://github.com/J-Dusted/academic-slide-ledger
-
+https://github.com/J-Dusted/academic-slide-ledger/tree/codex/score-v2

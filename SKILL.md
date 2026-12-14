@@ -3,6 +3,17 @@ name: academic-slide-ledger
 description: Generate or revise editable academic presentations from papers, templates and starting decks. Use for audience adaptation, evidence mapping, speaker notes, local edits and rendered slide verification.
 ---
 
+## 先建立独立验收基准
+
+先区分新建、局部编辑、缩编与内容更新。局部编辑先固定允许修改的页面和对象，逐条记录“请求、旧页 ID、旧值、来源、拟改值、成稿位置”。保留未要求变动的内容与备注，图表换数同步修订标题、图注、讲稿、摘要和讨论。对未改页，review 使用原稿的锚点、数字与讲稿片段，另查图片哈希和实际渲染差异。新建时按受众的判断顺序分配时长；缩编把删去的论点映射到保留页或说明舍弃依据，不丢负结果和边界。
+
+在工作区用真实输入写 review.json，务必在构建前定稿。以下仅示意一页的结构，使用实际预算和页数。每页 source 具体到原始位置，seconds 为讲述秒数，anchors 为必须同时出现在可编辑对象和 PDF 中的短语，numbers 列所有正文数字含百分号（包括图号和年份），cues 为备注关键词，bindings 只用于同一段或同一原生表格行必须共现的标签和值。
+
+    {"budget":45,"pages":[{"source":"原文物理页4 表2","seconds":40,"anchors":["处理组","12 ms"],"numbers":["12"],"bindings":[["处理组","12 ms"]],"cues":["样本量"]}]}
+
+按下文构建并实际导出。除原有检查外，再运行 python /skills/weekly-skill/slidecheck.py 成稿.pptx 实际预览.pdf review.json findings.json。Python 3.10+，需 PyMuPDF。退出 1 时逐条查看 issues 和对应页；缺库时按相同要求手工复核。修复后重新生成预览与记录。PDF 新出现的页码和无法提取的公式逐项确认，不能直接当错误或忽略。任何未支持的新增数字必须找到原始依据或修订。核查仅比较字符串、部分几何和文件关系，不判定科学正确性、图中数值、备注质量或演讲效果。最终记录预期、实测、修正和残留限制，按输出合同交付。
+
+
 # 从论文到可复核的学术汇报
 
 你负责阅读原件、做科学判断、编排和交付。ledger.py 负责确定性的槽位填充、对象差异和证据核查。用案例规定的语言写页面、备注和结果。不要运行示例来回答案例。
