@@ -3,6 +3,18 @@ name: academic-slide-ledger
 description: Generate or revise editable academic presentations from papers, templates and starting decks. Use for audience adaptation, evidence mapping, speaker notes, local edits and rendered slide verification.
 ---
 
+## 本题执行顺序
+
+用 ledger.py scan 锁定起始稿的页 ID、对象 ID、备注和外部依赖。先列逐条编辑请求及影响范围，对照 GUIDE.md 编排 pages。每项修改都要追踪到数据、主张、图注和讲稿。把所有未要求改动的原页设为保护页。生成后优先复查非目标对象是否意外变化，再查指定页是否覆盖了全部修改要求。
+
+在 /app/work 执行，S=/skills/weekly-skill。先读 /input/case.json、task.md 和实际输入，锁定受众、时长、页数、文件名、必需对象和 output_contract。优先生成完整可编辑稿及真实预览。最终保存 /app/output/result.json 和合同指定附件。辅助审计文件按需留在工作区。
+
+### 补图与验收
+
+- 需要原生图表、可编辑表或原文局部图时，先在母版版心内预留空槽。运行 python "$S/visual.py" 首稿.pptx visuals.json enriched。用 enriched/deck.pptx 作为下一步输入。位置单位英寸，命令及示例见 VISUAL.md。仅文字修订可跳过。
+- 根据原文独立编 review.json，已有计划可用脚本一次生成并人工核回原文。运行 python "$S/proof.py" 成稿.pptx review.json proof1。会实际调用 LibreOffice、内置 slidecheck 检查，并按页输出 PNG、editable.json、checks.json 和 reviewed.json。已有本轮真实 PDF 时在命令末尾加 PDF 路径。验收异常退出 1，先看 issues 再修复重导出。若依赖缺失或时间不足，优先用现有工具保存成稿、备注、页级映射和可取得的真实预览。
+- 将审计页表与讲稿合并为最终证据附件。区分原始结果、转述、解释和推导。对照实际模板、旧稿、原文和逐页预览修正偏差，记录仍未验证项。不要宣称机器核对已证明内容正确。
+
 ## 先建立独立验收基准
 
 先区分新建、局部编辑、缩编与内容更新。局部编辑先固定允许修改的页面和对象，逐条记录“请求、旧页 ID、旧值、来源、拟改值、成稿位置”。保留未要求变动的内容与备注，图表换数同步修订标题、图注、讲稿、摘要和讨论。对未改页，review 使用原稿的锚点、数字与讲稿片段，另查图片哈希和实际渲染差异。新建时按受众的判断顺序分配时长；缩编把删去的论点映射到保留页或说明舍弃依据，不丢负结果和边界。
@@ -11,7 +23,7 @@ description: Generate or revise editable academic presentations from papers, tem
 
     {"budget":45,"pages":[{"source":"原文物理页4 表2","seconds":40,"anchors":["处理组","12 ms"],"numbers":["12"],"bindings":[["处理组","12 ms"]],"cues":["样本量"]}]}
 
-按下文构建并实际导出。除原有检查外，再运行 python /skills/weekly-skill/slidecheck.py 成稿.pptx 实际预览.pdf review.json findings.json。Python 3.10+，需 PyMuPDF。退出 1 时逐条查看 issues 和对应页；缺库时按相同要求手工复核。修复后重新生成预览与记录。PDF 新出现的页码和无法提取的公式逐项确认，不能直接当错误或忽略。任何未支持的新增数字必须找到原始依据或修订。核查仅比较字符串、部分几何和文件关系，不判定科学正确性、图中数值、备注质量或演讲效果。最终记录预期、实测、修正和残留限制，按输出合同交付。
+
 
 
 # 从论文到可复核的学术汇报
